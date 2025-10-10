@@ -61,10 +61,22 @@ def autoNorm(dataSet):
 
 def datingClassTest():
     # 使用留出法：设置测试集比例（hold-out比例），这里使用50%的数据作为测试集
-
+    hoRatio=0.50
+    datingDataMat,datingLabels=file2matrix(file_path)
+    normMat, ranges, minVals=autoNorm(dating_data_mat)
+    m=normMat.shape[0]
+    numTestVecs=int(m*hoRatio)
+    errorCount=0.0
+    for i in range(numTestVecs):
+        classifierResult = classify0(normMat[i,:],normMat[numTestVecs:m,:],datingLabels[numTestVecs:m],3)
+        print(f'分类器的预测结果:{classifierResult},真实结果:{datingLabels[i]}')
+        if(classifierResult !=datingLabels[i]):errorCount +=1.0
+    print(f'总错误率：{errorCount/float(numTestVecs)}')
+    print(errorCount)
 #datingClassTest()
 
 def classify0(inX, dataSet, labels, k):
+    dataSetSize
    #KNN分类核心代码
 
 def classify_person():
