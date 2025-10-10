@@ -61,17 +61,42 @@ def autoNorm(dataSet):
 
 def datingClassTest():
     # 使用留出法：设置测试集比例（hold-out比例），这里使用50%的数据作为测试集
-
+    hoRatio=0.10
+    dating_data_mat,dating_labels=file2matrix('datingTestSet.txt')
+    normMat,ranges,minVals=autoNorm(dating_data_mat)
+    m=normMat.shape[0]
+    numTestVecs=int(m*hoRatio)
+    errorCount=0.0
+    for i in range(numTestVecs):
+        classifierResult=classify0(normMat[i,:],normMat[numTestVecs:m,:],dating_labels[numTestVecs:m],3)
+        print "the classifier came back with: %d,the real answer is: %d %d (classifierResult,datingLabels[i])"
+        if(classifierResult !=dating_labels[i]:errorCount+=1.0)
+        print "the total error rate is:%f"%(errorCount/float(numTestVecs))
 #datingClassTest()
 
 def classify0(inX, dataSet, labels, k):
    #KNN分类核心代码
+    dataSetSize=dataSet.shape[0]
+    diffMat=tile(inX,(dataSetSize,1))-dataSet
+    sqDiffMat=diffMat**2
+    sqDistances=sqDiffMat.sum(axis=1)
+    distances=sqDistances**0.5
+    sortedDistIndicies=distances.argsort()
+    classCount={}
+    for i in range(k):
+        voteIlabel=label[sortedDistIndicies[i]]
+        classCount[voteIlabel]=classCount.get(voteIlabel,0)+1
+    sortedClassCount=sorted(classCount.iteritems(),key=operator.itemgetter(1),reserve=Ture)
+    return sortedClassCount[0][0]
+
+
 
 def classify_person():
     """
     交互式输入三项特征，使用约会数据集做 KNN 分类，并输出印象结果。
     """
-
+    resultList=['not at all','in small doses','in large deses']
+    percentTats=float(raw_input("percent"))
 
 # —— 死循环调用 ——
 if __name__ == "__main__":
