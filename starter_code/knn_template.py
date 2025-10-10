@@ -1,5 +1,5 @@
 from numpy import*
-import matplotlib.pyplot as plt
+# import matplotlib.pyplot as plt
 import operator
 
 def createDataSet():
@@ -23,27 +23,27 @@ def file2matrix(filename):
     return return_mat,class_label_vector
 
 
-file_path = r"C:\Users\Administrator\Desktop\lesson1\datingTestSet2.txt"
-dating_data_mat, dating_labels = file2matrix(file_path)
+# file_path = r"C:\Users\Administrator\Desktop\lesson1\datingTestSet2.txt"
+dating_data_mat, dating_labels = file2matrix('datingTestSet2.txt')
 
-plt.rcParams['font.sans-serif'] = ['SimHei']  # 使用黑体
-plt.rcParams['axes.unicode_minus'] = False    # 解决负号显示问题
+# plt.rcParams['font.sans-serif'] = ['SimHei']  # 使用黑体
+# plt.rcParams['axes.unicode_minus'] = False    # 解决负号显示问题
 
-fig=plt.figure()
-#图形中添加一个子图
-#第一个数字 "1"：将图形划分为 1 行
-#第二个数字 "1"：将图形划分为 1 列
-#第三个数字 "1"：选择第 1 个（也是唯一的一个）子图位置
-ax=fig.add_subplot(111)  
+# fig=plt.figure()
+# #图形中添加一个子图
+# #第一个数字 "1"：将图形划分为 1 行
+# #第二个数字 "1"：将图形划分为 1 列
+# #第三个数字 "1"：选择第 1 个（也是唯一的一个）子图位置
+# ax=fig.add_subplot(111)  
 
-#scatter 绘制散点图
-#选择第二列作为图的x轴，选择第三列作为y轴
-ax.scatter(dating_data_mat[:,1],dating_data_mat[:,2])
-#第三个参数调整点的大小，第四个参数控制点的颜色
-ax.scatter(dating_data_mat[:,1],dating_data_mat[:,2],15.0*array(dating_labels),15.0*array(dating_labels))
-ax.set_xlabel('第二特征')
-ax.set_ylabel('第三特征')
-ax.set_title('特征关系散点图')
+# #scatter 绘制散点图
+# #选择第二列作为图的x轴，选择第三列作为y轴
+# ax.scatter(dating_data_mat[:,1],dating_data_mat[:,2])
+# #第三个参数调整点的大小，第四个参数控制点的颜色
+# ax.scatter(dating_data_mat[:,1],dating_data_mat[:,2],15.0*array(dating_labels),15.0*array(dating_labels))
+# ax.set_xlabel('第二特征')
+# ax.set_ylabel('第三特征')
+# ax.set_title('特征关系散点图')
 #plt.show()
 
 
@@ -62,7 +62,7 @@ def autoNorm(dataSet):
 def datingClassTest():
     # 使用留出法：设置测试集比例（hold-out比例），这里使用50%的数据作为测试集
     hoRatio=0.50
-    datingDataMat,datingLabels=file2matrix(file_path)
+    datingDataMat,datingLabels=file2matrix('datingTestSet2.txt')
     normMat, ranges, minVals=autoNorm(dating_data_mat)
     m=normMat.shape[0]
     numTestVecs=int(m*hoRatio)
@@ -75,15 +75,52 @@ def datingClassTest():
     print(errorCount)
 #datingClassTest()
 
-def classify0(inX, dataSet, labels, k):
-    dataSetSize = dataSet.shapes
-   #KNN分类核心代码
+def classify0(inX,dataSet,labels,k):
+    dataSetSize=dataSet.shape[0]
+    diffMat=tile(inX,(dataSetSize,1))-dataSet
+    sqDiffMat=diffMat**2
+    sqDistance=sqDiffMat.sum(axis=1)
+    distances=sqDistance**0.5
+    sorteDistIndicies=distances.argsort()
+    classCount={}
+    for i in range(k):
+        voteIlabel = labels[sorteDistIndicies[i]]
+        classCount[voteIlabel]=classCount.get(voteIlabel,0)+1
+    sortedClassCount=sorted(classCount.items(),
+    key=operator.itemgetter(1),reverse=True)
+    return sortedClassCount[0][0]
 
 def classify_person():
     """
     交互式输入三项特征，使用约会数据集做 KNN 分类，并输出印象结果。
     """
+    result_list=['不感兴趣','有点兴趣','非常有兴趣']
+    try:
+        percent_tats=input("业余时间花费在视频游戏上的时间比率 (0~1,输入q退出) : ")
+        if percent_tats.lower() in ['q','exit']:
+            return None
+        percent_tats=float(percent_tats)
+        ff_miles=float(input("每年飞行公里数: "))
+        ice_cream=float(input("每年消耗冰淇淋的升数: "))
+    except ValueError:
+        print("输入必须是数字，请重新尝试。")
+        return True
+    datingDataMat,datingLabels=file2matrix('datingTestSet2.txt')
+    normMat,ranges,minVals=autoNorm(datingDataMat)
+    in_arr=array([ff_miles,percent_tats,ice_cream])
+    classifier_result=classify0((in_arr-minVals)/ranges,normMat,datingLabels,3)
+    idx=int(classifier_result)-1
+    desc=result_list[idx] if 0 <= idx<len(result_list) else str(classifier_result)
+    print(f"你对这个人的印象是：{desc}")
+    return True 
 
 
 # —— 死循环调用 ——
 if __name__ == "__main__":
+    print("=== 约会数据 KNN 测试系统 ===")
+    print("输入'q'或'exit'可以退出。")
+    while True:
+        flag=classify_person()
+        if flag is None:
+            print("程序已退出。")
+            break
