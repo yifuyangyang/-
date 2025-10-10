@@ -76,7 +76,7 @@ def datingClassTest():
 #datingClassTest()
 
 def classify0(inX, dataSet, labels, k):
-    dataSetSize
+    dataSetSize = dataSet.shape
    #KNN分类核心代码
 
 def classify_person():
