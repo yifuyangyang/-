@@ -75,3 +75,6 @@ def classify_person():
 
 # —— 死循环调用 ——
 if __name__ == "__main__":
+    #让我来试试
+    #iaiweoaof
+    #再来一行
