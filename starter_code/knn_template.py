@@ -124,4 +124,11 @@ def classify_person():
 
 # —— 死循环调用 ——
 if __name__ == "__main__":
-    #112313142424
+    print("==== 约会数据 KNN 测试系统 ====")
+    print("输入'q'或'exit'可以退出。")
+    while True:
+       
+        flag = classify_person()  
+        if flag is None:  
+            print("程序已退出。")
+            break
