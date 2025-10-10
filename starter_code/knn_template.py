@@ -67,7 +67,7 @@ def datingClassTest():
     m= normMat.shape[0]
     numTestVecs = int(m*hoRatio)
     errorCount = 0.0
-    for i in rang(numTestVecs):
+    for i in ranges(numTestVecs):
         classifierResult = classify0(normMat[i:1],normMat[numTestVecs:m,:],datingLabels[numTestVecs:m],3)
         print(f'分类器的预测结果：{classifierResult},真实结果：{datingLabels[i]}')
         if(classifierResult != datingLabels[i]):errorCount +=1.0
@@ -83,7 +83,7 @@ def classify0(inX, dataSet, labels, k):
    sqDiffMat = diffMat**2
    sqDistances = sqDiffMat.sum(axis=1)
    diatances = sqDistances**0.5
-   sortedDistIndicies = diastances.argsort()
+   sortedDistIndicies = distances.argsort()
    classCount = {}
    for i in range(k):
        voteIlabel = labels[sortedDistIndicies[i]]
