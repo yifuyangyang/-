@@ -1,5 +1,5 @@
 from numpy import*
-import matplotlib.pyplot as plt
+import matplotlib.pyplot as plt # type: ignore
 import operator
 
 def createDataSet():
@@ -82,13 +82,13 @@ def classify0(inX, dataSet, labels, k):
    diffMat = tile(inX,(dataSetSize,1))-dataSet
    sqDiffMat = diffMat**2
    sqDistances = sqDiffMat.sum(axis=1)
-   diatances = sqDistances**0.5
+   distances = sqDistances**0.5
    sortedDistIndicies = distances.argsort()
    classCount = {}
    for i in range(k):
        voteIlabel = labels[sortedDistIndicies[i]]
        classCount[voteIlabel] = classCount.get(voteIlabel,0) + 1
-       sortedClassCount = sortedDistIndicies(classCount.items(),key=openrator.itemgetter(1),reverse=True)
+       sortedClassCount = sortedDistIndicies(classCount.items(),key=operator.itemgetter(1),reverse=True)
    return sortedClassCount[0][0]
 
 def classify_person():
@@ -110,7 +110,7 @@ def classify_person():
 
     datingDataMat,datingLabels = file2matrix(file_path)
     normMat,ranges,minVals = autoNorm(datingDataMat)
-    in_arr = arry([ff_miles,percent_tats,ice_cream])
+    in_arr = array([ff_miles,percent_tats,ice_cream])
     classifier_result = classify0((in_arr-minVals)/ranges,normMat,datingLabels,3)
     idx = int (classifier_result) -1
     desc = result_list[idx] if 0 <= idx <len(result_list) else str(classifier_result)
