@@ -67,7 +67,7 @@ def datingClassTest():
     m = normMat.shape[0]
     numTestVecs = int(m*hoRatio)
     errorCount = 0.0
-    for i in rang(numTestVecs):
+    for i in range(numTestVecs):
         classifierResult = classify0(normMat[i,:],normMat[numTestVecs:m,:],datingLabels[numTestVecs:m],3)
         print(f'分类器的预测结果：{classifierResult},真实结果:{datingLabels[i]}')
         if(classifierResult != datingLabels[i]): errorCount += 1.0
@@ -86,10 +86,10 @@ def classify0(inX, dataSet, labels, k):
    sortedDistIndicies = distances.argsort()
    classCount = {}
 
-   for i in range(k)
-   voteIlabel = labels[sortedDistIndicies[i]]
-   classCount[voteIlabel] = classCount.get(voteIlabel,0) + 1
-   sortedClassCount = sorted(classCount.items(), key=operator.itemgetter(1),reverse=Ture)
+   for i in range(k):
+      voteIlabel = labels[sortedDistIndicies[i]]
+      classCount[voteIlabel] = classCount.get(voteIlabel,0) + 1
+   sortedClassCount = sorted(classCount.items(), key=operator.itemgetter(1),reverse=True)
    return sortedClassCount[0][0]
 
 def classify_person():
@@ -122,3 +122,10 @@ def classify_person():
 
 # —— 死循环调用 ——
 if __name__ == "__main__":
+   print("=== 约会数据 KNN 测试系统 ===")
+   print("输入 'q' 或 'exit' 可以退出。")
+   while True:
+       flag = classify_person()
+       if flag is None:
+           print("程序已退出。")
+           break
