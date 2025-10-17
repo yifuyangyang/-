@@ -99,9 +99,26 @@ def classify_person():
         if percent_tats.lower() in ['q','exit']:
             return None
         percent_tats = float(percent_tats)
-        ff_mile = float(input("每年飞行公里数： "))
+        ff_miles = float(input("每年飞行公里数： "))
         ice_cream = float(input("每年消耗冰淇凌的升数"))
-
+    except ValueError:
+        print("输入必须是数字，请重新尝试")
+        return True
+    datingDataMat,datingLabels = file2matrix(file_path)
+    normMat,ranges,minVals = autoNorm(datingDataMat)
+    in_arr = array([ff_miles,percent_tats,ice_cream])
+    classifier_result = classify0((in_arr-minVals)/ranges,normMat,datingLabels,3)
+    idx = int(classifier_result)-1
+    desc = result_list[idx] if 0<= idx <len(result_list)else str(classifier_result)
+    print(f"你对这个人的印象是：{desc}")
+    return True
 
 # —— 死循环调用 ——
 if __name__ == "__main__":
+    print("===约会数据KNN测试系统===")
+    print("输入'q'或'exit'可以退出")
+    while True:
+        flag=classify_person()
+        if flag is None:
+            print("程序退出")
+            break
