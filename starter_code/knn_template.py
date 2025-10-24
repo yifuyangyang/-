@@ -61,6 +61,15 @@ def autoNorm(dataSet):
 
 def datingClassTest():
     # 使用留出法：设置测试集比例（hold-out比例），这里使用50%的数据作为测试集
+    hoRtio = 0.50
+    datingDataMat,datinglabels = file2matrix(file_path)
+    normMat,ranges,minvals = autoNorm(datingDataMat)
+    m = normMat.shape[0]
+    numTestVecs = int(m*hoRtio)
+    errorCount = 0.0
+    for i in range(numTestVecs):
+        classifierResult = classify0(normMat[i, :]  norMat[numTestVecs:m, :], datingLabels[numTestvecs:m]. 3)
+        print(f'分类器的预测结果: {classifierResult},真实结果:  {datinglabels[i]}')
 
 #datingClassTest()
 
@@ -71,7 +80,38 @@ def classify_person():
     """
     交互式输入三项特征，使用约会数据集做 KNN 分类，并输出印象结果。
     """
+    result_list = ['不感兴趣'，'有点兴趣','非常有兴趣']
+               
+    try:
+        percent_tats = input("业余时间花费在视频游戏上的时间比率 (0~1),输入q退出 : ")
+        if percent_tats.lower() in ['q','exit']:
+            return None 
+        percent_tats = float(percent_tats)
+        ff_miles = float(input("每年飞行公里数:"))
+        ice_cream = float(input("每年消耗冰淇淋的升数:"))
+    except ValueError:
+        print("输入必须是数字，请重新尝试。")
+        return Ture 
+
+    datingDataMat,datinglabels = file2matrix(file_path)
+    normMat,ranges,minvals = autoNorm(datingDataMat)
+    in_arr = array([ff_miles,percent_tats,ice_cream])
+    classifier_result = classify0((in_arr_minVals)/ranges,normMat,datinglabels,3)
+
+    idx = int(classifier_result) -1
 
 
-# —— 死循环调用 ——
-if __name__ == "__main__":
+    desc = result_list[idx] if 0 <= idx < len(result_list)else str(classifier_result)
+    print(f"你对这个人的印象是:{desc}")
+    return True
+
+
+ # —— 死循环调用 ——
+if __name__ == "__main__": 
+    print("=== 约会数据 KNM 测试数据 ===")
+    print("输入 'q' 或 'exit' 可以退出。")
+    while True:
+        flag = classify_person()
+        if flag is None:
+            print("程序已退出。")
+            break
