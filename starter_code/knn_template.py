@@ -1,4 +1,4 @@
-from numpy import*
+1from numpy import*
 import matplotlib.pyplot as plt
 import operator
 
