@@ -23,7 +23,7 @@ def file2matrix(filename):
     return return_mat,class_label_vector
 
 
-file_path = r"C:\Users\Administrator\Desktop\lesson1\datingTestSet2.txt"
+file_path = r"D:\code\py\lesson\-test-1\datingTestSet2.txt"
 dating_data_mat, dating_labels = file2matrix(file_path)
 
 plt.rcParams['font.sans-serif'] = ['SimHei']  # 使用黑体
@@ -58,20 +58,106 @@ def autoNorm(dataSet):
     normDataSet = dataSet - tile(minVals, (m, 1))   # 将原始数据减去最小值（使用tile函数将minVals复制m行，使其形状与dataSet匹配）
     normDataSet = normDataSet/tile(ranges, (m, 1))     # 将减去最小值后的数据除以范围，实现归一化到[0,1]范围
     return normDataSet, ranges, minVals   # 返回归一化后的数据集、每列的范围和每列的最小值
+def classify0(inX, dataSet, labels, k):
+    """
+    KNN 分类器核心代码。
+
+    参数:
+        inX:      需要分类的样本（1×N）
+        dataSet:  训练数据集（M×N）
+        labels:   训练数据对应的标签列表，长度为 M
+        k:        选择距离最近的 k 个样本
+
+    返回:
+        预测得到的类别标签
+    """
+    # 1. 计算 inX 到所有样本的欧氏距离
+    dataSetSize = dataSet.shape[0]
+    diffMat = tile(inX, (dataSetSize, 1)) - dataSet
+    sqDiffMat = diffMat ** 2
+    sqDistances = sqDiffMat.sum(axis=1)
+    distances = sqDistances ** 0.5
+
+    # 2. 从小到大排序，得到排序后的下标
+    sortedDistIndices = distances.argsort()
+
+    # 3. 统计前 k 个样本的标签出现次数
+    classCount = {}
+    for i in range(k):
+        voteIlabel = labels[sortedDistIndices[i]]
+        classCount[voteIlabel] = classCount.get(voteIlabel, 0) + 1
+
+    # 4. 返回出现次数最多的那个标签
+    sortedClassCount = sorted(
+        classCount.items(),
+        key=operator.itemgetter(1),
+        reverse=True
+    )
+    return sortedClassCount[0][0]
+
 
 def datingClassTest():
-    # 使用留出法：设置测试集比例（hold-out比例），这里使用50%的数据作为测试集
+    """
+    使用留出法（hold-out）测试约会数据集的 KNN 分类效果。
+    这里采用 50% 作为测试集。
+    """
+    hoRatio = 0.5  # 测试集比例
+    normMat, ranges, minVals = autoNorm(dating_data_mat)
+    m = normMat.shape[0]
+    numTestVecs = int(m * hoRatio)
+    errorCount = 0.0
 
-#datingClassTest()
+    for i in range(numTestVecs):
+        classifierResult = classify0(
+            normMat[i, :],
+            normMat[numTestVecs:m, :],
+            dating_labels[numTestVecs:],
+            3
+        )
+        print(f"预测结果: {classifierResult}, 真实类别: {dating_labels[i]}")
+        if classifierResult != dating_labels[i]:
+            errorCount += 1.0
 
-def classify0(inX, dataSet, labels, k):
-   #KNN分类核心代码
+    print(f"总测试样本数: {numTestVecs}")
+    print(f"错误个数: {int(errorCount)}")
+    print(f"错误率: {errorCount / float(numTestVecs):.3f}")
+
 
 def classify_person():
     """
-    交互式输入三项特征，使用约会数据集做 KNN 分类，并输出印象结果。
+    交互式输入三项特征，使用 KNN 对“约会对象”进行分类。
+    返回给你的印象评价。
     """
+    resultList = ['不喜欢', '一般喜欢', '非常喜欢']
+
+    # 输入三项特征（顺序要与数据集一致）
+    percentTats = float(input("玩电子游戏所耗时间百分比: "))
+    ffMiles = float(input("每年获得的飞行常客里程数: "))
+    iceCream = float(input("每周消费的冰淇淋公升数: "))
+
+    inArr = array([ffMiles, percentTats, iceCream])
+
+    # 对整体数据归一化
+    normMat, ranges, minVals = autoNorm(dating_data_mat)
+    # 对输入数据做同样的归一化
+    normInArr = (inArr - minVals) / ranges
+
+    classifierResult = classify0(normInArr, normMat, dating_labels, 3)
+
+    print("你对这个人的印象可能是：", resultList[classifierResult - 1])
 
 
-# —— 死循环调用 ——
+# —— 主程序入口 —— #
 if __name__ == "__main__":
+    # 先做一次测试，看看整体错误率
+    print("首先对约会数据集做一次测试：")
+    datingClassTest()
+    print("-" * 40)
+
+    # 然后进入交互式的“约会对象”分类
+    while True:
+        classify_person()
+        again = input("是否继续测试一个新的人？(y/n)：").strip().lower()
+        if again != 'y':
+            print("程序结束，再见～")
+            break
